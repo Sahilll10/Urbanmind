@@ -1,0 +1,49 @@
+# Graph construction & ST-GAT training configuration.
+
+data:
+  features_parquet: "data/processed/events_features_latest.parquet"
+  embeddings_dir: "data/processed/embeddings"
+  graph_output_dir: "data/processed/graphs"
+  catalog_path: "data/processed/junction_catalog.parquet"
+
+graph:
+  # Temporal bucketing for spatio-temporal snapshots (hours).
+  snapshot_hours: 6
+  # Number of consecutive snapshots fed to the GRU.
+  sequence_length: 4
+  # k-nearest junction neighbours by GPS (undirected).
+  knn_k: 6
+  # Max great-circle distance (km) for spatial edges.
+  max_edge_distance_km: 5.0
+  # Max neighbours linked within same corridor / zone / police station.
+  semantic_neighbor_k: 4
+
+features:
+  text_embedding_dim: 384
+  temporal_embedding_dim: 8
+
+model:
+  hidden_dim: 128
+  gat_heads: 4
+  gat_dropout: 0.2
+  gru_layers: 1
+  mlp_dropout: 0.3
+  num_gat_layers: 2
+  zone_embed_dim: 16
+  corridor_embed_dim: 16
+
+training:
+  batch_size: 8
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 50
+  patience: 10
+  train_ratio: 0.70
+  val_ratio: 0.15
+  # Multi-task loss weights: severity, delay, closure.
+  loss_weights:
+    severity: 1.0
+    delay: 0.5
+    closure: 0.5
+  device: "auto"
+  checkpoint_dir: "data/processed/checkpoints"

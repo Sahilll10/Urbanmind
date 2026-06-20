@@ -1,0 +1,91 @@
+# Feature pipeline configuration — override paths per environment.
+
+data:
+  raw_csv_path: "data/raw/astram_events_anonymized.csv"
+  output_dir: "data/processed"
+  embeddings_dir: "data/processed/embeddings"
+
+cleaning:
+  # Bengaluru metropolitan bounding box (generous margin around observed data).
+  lat_min: 12.75
+  lat_max: 13.35
+  lon_min: 77.25
+  lon_max: 77.85
+  # Treat 0,0 end coordinates as missing (common sentinel in this dataset).
+  zero_coord_sentinel: true
+  # Drop rows whose lat/lon exceed this many IQRs from the median.
+  coord_iqr_multiplier: 3.0
+  duplicate_subset:
+    - latitude
+    - longitude
+    - start_datetime
+    - event_cause
+    - corridor
+
+temporal:
+  country: "IN"
+  subdiv: "KA"
+  # Bengaluru peak / rush windows (24h clock, local interpretation on UTC timestamps).
+  peak_hours: [[8, 10], [17, 20]]
+  rush_hours: [[7, 10], [16, 19]]
+  night_hours: [[22, 24], [0, 6]]
+  duration_iqr_multiplier: 3.0
+  max_duration_minutes: 10080  # 7 days
+  duration_min_periods: 100
+
+spatial:
+  city_center_lat: 12.9716
+  city_center_lon: 77.5946
+  dbscan:
+    eps_km: 1.5
+    min_samples: 5
+  kmeans:
+    n_clusters: 12
+    random_state: 42
+  neighbor_radius_km: 2.0
+
+historical:
+  rolling_windows_hours: [1, 6, 24, 168]
+  min_periods: 1
+
+text:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  batch_size: 64
+  text_columns:
+    - description
+    - event_cause
+
+targets:
+  severity_weights:
+    priority: 0.30
+    road_closure: 0.25
+    duration: 0.15
+    historical_frequency: 0.15
+    event_type: 0.15
+  severity_thresholds:
+    low: 0.35
+    medium: 0.55
+    high: 0.75
+  event_type_weights:
+    planned: 0.90
+    unplanned: 0.55
+  event_cause_weights:
+    accident: 1.0
+    congestion: 0.95
+    public_event: 0.90
+    construction: 0.85
+    water_logging: 0.80
+    tree_fall: 0.75
+    vehicle_breakdown: 0.55
+    pot_holes: 0.50
+    road_conditions: 0.50
+    others: 0.40
+  event_cause_blend: 0.65
+  priority_weights:
+    High: 1.0
+    Low: 0.35
+  delay:
+    base_minutes: 8.0
+    severity_multiplier: 45.0
+    closure_bonus: 20.0
+    duration_weight: 0.35

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eatis"
+version = "0.1.0"
+description = "Event-Aware Traffic Intelligence System — preprocessing & feature engineering"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "pyarrow>=14.0",
+    "scikit-learn>=1.4",
+    "scipy>=1.12",
+    "sentence-transformers>=2.6",
+    "holidays>=0.40",
+    "pyyaml>=6.0",
+    "pydantic>=2.6",
+    "tqdm>=4.66",
+    "torch>=2.1",
+    "torch-geometric>=2.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.3"]
+train = ["torch>=2.1", "torch-geometric>=2.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,52 @@
+Metadata-Version: 2.4
+Name: eatis
+Version: 0.1.0
+Summary: Event-Aware Traffic Intelligence System — preprocessing & feature engineering
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: pandas>=2.1
+Requires-Dist: numpy>=1.26
+Requires-Dist: pyarrow>=14.0
+Requires-Dist: scikit-learn>=1.4
+Requires-Dist: scipy>=1.12
+Requires-Dist: sentence-transformers>=2.6
+Requires-Dist: holidays>=0.40
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: pydantic>=2.6
+Requires-Dist: tqdm>=4.66
+Requires-Dist: torch>=2.1
+Requires-Dist: torch-geometric>=2.5
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: ruff>=0.3; extra == "dev"
+Provides-Extra: train
+Requires-Dist: torch>=2.1; extra == "train"
+Requires-Dist: torch-geometric>=2.5; extra == "train"
+
+# EATIS — Event-Aware Traffic Intelligence System
+
+Preprocessing and feature engineering pipeline for historical traffic event data.
+
+## Quick start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+python scripts/run_feature_pipeline.py --config configs/feature_pipeline.yaml
+```
+
+Output is written to `data/processed/events_features_latest.parquet`.
+
+## Pipeline stages
+
+1. **Data cleaning** — missing values, duplicates, datetime parsing, coordinate validation, outliers
+2. **Temporal features** — hour, day_of_week, peak/rush/night flags, holidays, duration
+3. **Spatial features** — DBSCAN/KMeans clusters, city-centre distance, neighbour density
+4. **Historical features** — rolling frequencies, priority/closure stats, congestion proxy
+5. **Text embeddings** — MiniLM vectors for `description` and `event_cause`
+6. **Targets** — congestion severity, predicted delay, closure probability
+
+## Configuration
+
+Edit `configs/feature_pipeline.yaml` to change paths, clustering parameters, and target weights.
